@@ -1,12 +1,11 @@
 # StartupTN News
 
-StartupTN News is an English-language editorial publication and admin CMS for startup and innovation updates across Tamil Nadu. The application uses React/Vite, Express, Aiven MySQL (`mysql2/promise`), and Cloudinary. Instagram is an editorial reference only; content is entered by editors, not scraped. This independent project does not claim to be operated by or officially endorsed by StartupTN.
+StartupTN News is an English-language editorial publication and admin CMS for startup and innovation updates across Tamil Nadu. The application uses React/Vite, Express, MySQL (`mysql2/promise`), and Cloudinary. Instagram is an editorial reference only; content is entered by editors, not scraped. This independent project does not claim to be operated by or officially endorsed by StartupTN.
 
 ## Requirements and local setup
 
 - Node.js 20 or newer and npm
-- A provisioned Aiven for MySQL database
-- The Aiven CA certificate
+- A local MySQL 8+ server (e.g., Laragon, XAMPP, or standalone MySQL Community Server)
 - A Cloudinary account for image uploads
 
 Install dependencies from the repository root:
@@ -23,13 +22,13 @@ Copy `.env.example` to `.env` at the repository root, or configure `server/.env`
 | `PORT` | Hosting platform | Express listens on the validated `PORT`; local default is 3000. |
 | `CLIENT_ORIGIN` | Yes | Exact browser origin, including scheme, e.g. `https://news.example.com`; no path. |
 | `SESSION_SECRET` | Yes | At least 32 characters; use a random secret stored only in backend secrets. |
-| `MYSQL_HOST` | Yes | Aiven host. |
-| `MYSQL_PORT` | Yes | Aiven port. |
-| `MYSQL_DATABASE` | Yes | Aiven database name. |
-| `MYSQL_USER` | Yes | Aiven username. |
-| `MYSQL_PASSWORD` | Yes | Aiven password. |
-| `MYSQL_SSL` | Yes | Keep `true`; production validation rejects `false`. |
-| `MYSQL_SSL_CA` | Yes | Path to the Aiven CA PEM file on the backend host. |
+| `MYSQL_HOST` | No | Local MySQL host (defaults to `127.0.0.1`). |
+| `MYSQL_PORT` | No | Local MySQL port (defaults to `3306`). |
+| `MYSQL_DATABASE` | No | MySQL database name (defaults to `startuptn_news`). |
+| `MYSQL_USER` | No | MySQL username (defaults to `root`). |
+| `MYSQL_PASSWORD` | No | MySQL password (defaults to empty string for local setups). |
+| `MYSQL_SSL` | No | Defaults to `false` for local MySQL. Set `true` only if TLS is required. |
+| `MYSQL_SSL_CA` | When `MYSQL_SSL=true` | Path to the CA PEM file when TLS is enabled. |
 | `CLOUDINARY_CLOUD_NAME` | For image upload | Cloudinary cloud name. |
 | `CLOUDINARY_API_KEY` | For image upload | Cloudinary API key. |
 | `CLOUDINARY_API_SECRET` | For image upload | Cloudinary API secret; server only. |
@@ -40,7 +39,7 @@ Copy `.env.example` to `.env` at the repository root, or configure `server/.env`
 
 ## Local development and checks
 
-Configure Aiven and Cloudinary locally, then start both processes:
+Configure local MySQL (and optional Cloudinary) in `.env`, then start both processes:
 
 ```powershell
 npm run dev
@@ -53,13 +52,11 @@ npm run dev
 - `npm run check` checks backend JavaScript syntax and builds the client.
 - `npm test` runs backend and frontend automated tests. Tests use database/provider doubles and do not replace live integration checks.
 
-## Aiven MySQL and TLS
+## Local MySQL setup
 
-Copy the CA certificate downloaded from the Aiven service to a protected local path, for example `certs/ca.pem`, and set `MYSQL_SSL_CA=./certs/ca.pem`. Relative CA paths resolve from the repository root, not from `server/`. The backend reads the PEM and configures MySQL TLS with `rejectUnauthorized: true`. Missing or invalid certificates fail startup; do not disable TLS or certificate verification.
+Start your local MySQL server (default `127.0.0.1:3306`), create the database (e.g. `CREATE DATABASE startuptn_news CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;`), and apply `database/schema.sql`. If your MySQL server requires TLS, set `MYSQL_SSL=true` and `MYSQL_SSL_CA=./certs/ca.pem` (relative paths resolve from the repository root).
 
-On the production host, provide the CA as a protected secret file/mount and set `MYSQL_SSL_CA` to that file's absolute path. Do not rely on an untracked local certificate or assume it is included in the repository. Confirm Aiven permits network access from the backend host (use the host's supported static egress/IP allowlist where required).
-
-The schema is managed manually. `database/schema.sql` creates the `admins`, `admin_sessions`, `categories`, and `articles` tables and inserts the six categories using a non-destructive upsert. Do not run destructive migrations against production. The schema must be initialized and verified before the API can serve database-backed endpoints or sessions.
+The schema is managed manually. `database/schema.sql` creates the `admins`, `admin_sessions`, `categories`, `startup_city_subcategories`, and `articles` tables and inserts the default categories and city subcategories using a non-destructive upsert. Do not run destructive migrations against production. The schema must be initialized and verified before the API can serve database-backed endpoints or sessions.
 
 ## Admin authorization migration
 

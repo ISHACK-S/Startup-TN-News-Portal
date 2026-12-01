@@ -13,6 +13,7 @@
     "test": "node --test",
     "check-website-configuration": "node --check src/services/website-configuration.service.js && node --check src/validation/website-configuration.schemas.js && node --check src/controllers/website-configuration.controller.js && node --check src/routes/admin-website-configuration.routes.js && node --check test/website-configuration.test.js",
     "check-activity-reports": "node --check src/services/admin-activity.service.js && node --check src/validation/admin-activity.schemas.js && node --check src/middleware/admin-activity.js && node --check src/controllers/admin-activity.controller.js && node --check src/routes/admin-activity.routes.js && node --check scripts/migrate-admin-authorization.js && node --check test/admin-activity.test.js && node --check test/admin-activity-migration.test.js",
+    "setup-db": "node scripts/setup-local-db.js",
     "provision-admin": "node scripts/provision-admin.js",
     "update-admin-credentials": "node scripts/update-admin-credentials.js",
     "migrate-admin-authorization": "node scripts/migrate-admin-authorization.js",

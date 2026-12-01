@@ -9,7 +9,7 @@ const rootEnvPath = path.join(projectRoot, '.env');
 const serverEnvPath = path.join(projectRoot, 'server', '.env');
 dotenv.config({ path: fs.existsSync(rootEnvPath) ? rootEnvPath : serverEnvPath });
 
-const optionalCloudinaryCredential = z.preprocess(
+const optionalTrimmedString = z.preprocess(
   (value) => (value === '' ? undefined : value),
   z.string().trim().min(1).optional()
 );
@@ -21,31 +21,23 @@ const envSchema = z
     CLIENT_ORIGIN: z.string().url().default('http://localhost:5173'),
     SESSION_SECRET: z.string().min(32),
     UPLOAD_MAX_FILE_SIZE_MB: z.coerce.number().int().min(1).max(5).default(5),
-    CLOUDINARY_CLOUD_NAME: optionalCloudinaryCredential,
-    CLOUDINARY_API_KEY: optionalCloudinaryCredential,
-    CLOUDINARY_API_SECRET: optionalCloudinaryCredential,
-    MYSQL_HOST: z.string().min(1),
-    MYSQL_PORT: z.coerce.number().int().min(1).max(65535),
-    MYSQL_DATABASE: z.string().min(1),
-    MYSQL_USER: z.string().min(1),
-    MYSQL_PASSWORD: z.string().min(1),
-    MYSQL_SSL: z.enum(['true', 'false']).default('true').transform((value) => value === 'true'),
-    MYSQL_SSL_CA: z.string().optional()
+    CLOUDINARY_CLOUD_NAME: optionalTrimmedString,
+    CLOUDINARY_API_KEY: optionalTrimmedString,
+    CLOUDINARY_API_SECRET: optionalTrimmedString,
+    MYSQL_HOST: z.string().min(1).default('127.0.0.1'),
+    MYSQL_PORT: z.coerce.number().int().min(1).max(65535).default(3306),
+    MYSQL_DATABASE: z.string().min(1).default('startuptn_news'),
+    MYSQL_USER: z.string().min(1).default('root'),
+    MYSQL_PASSWORD: z.string().default(''),
+    MYSQL_SSL: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
+    MYSQL_SSL_CA: optionalTrimmedString
   })
   .superRefine((config, context) => {
     if (config.MYSQL_SSL && !config.MYSQL_SSL_CA) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['MYSQL_SSL_CA'],
-        message: 'Set MYSQL_SSL_CA to the path of the Aiven CA certificate when MYSQL_SSL=true.'
-      });
-    }
-
-    if (config.NODE_ENV === 'production' && !config.MYSQL_SSL) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['MYSQL_SSL'],
-        message: 'MYSQL_SSL must be true in production when connecting to Aiven MySQL.'
+        message: 'Set MYSQL_SSL_CA to the path of the MySQL CA certificate when MYSQL_SSL=true.'
       });
     }
 

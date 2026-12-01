@@ -12,6 +12,7 @@
     "build": "npm run build --workspace=@startuptn-news/client",
     "check": "npm run check --workspace=@startuptn-news/server && npm run check-profile --workspace=@startuptn-news/server && npm run check-website-configuration --workspace=@startuptn-news/server && npm run check-activity-reports --workspace=@startuptn-news/server && npm run build --workspace=@startuptn-news/client",
     "test": "npm run test --workspace=@startuptn-news/server && npm run test --workspace=@startuptn-news/client",
+    "setup-db": "npm run setup-db --workspace=@startuptn-news/server",
     "provision-admin": "npm run provision-admin --workspace=@startuptn-news/server",
     "update-admin-credentials": "npm run update-admin-credentials --workspace=@startuptn-news/server",
     "migrate-admin-authorization": "npm run migrate-admin-authorization --workspace=@startuptn-news/server",
